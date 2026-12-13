@@ -12,20 +12,38 @@ The method addresses cross-domain polyp segmentation using feature-level Fourier
 
 *Figure 3 from Oh et al., Journal of Imaging Informatics in Medicine (2026).*
 
-## Model code
+## Code and data
 
-The model architecture is provided in `model.py`. The default constructor does not load pretrained encoder weights or a trained segmentation checkpoint. Dataset files, training and evaluation scripts, and trained weights are not included in this repository.
+- `model.py`: model architecture (`Model`).
+- `dataset.py`: image/mask loading and training augmentation.
+- `train.py`: training and separate validation; selects the best validation-Dice checkpoint.
+- `test.py`: evaluation of an explicitly supplied checkpoint on a held-out dataset.
+- `utils.py`: losses, metrics, and training/validation helpers.
+- `requirements.txt`: reference environment dependencies.
 
-The model was smoke-tested with Python 3.10, PyTorch 2.6.0, torchvision 0.21.0 and timm 1.0.22. For example:
+Datasets, pretrained PVTv2 encoder weights, and trained segmentation weights are not included. These scripts are refactored from the research notebook: the training script does not monitor test datasets during training. Full paper-result reproduction has not yet been verified.
 
-```python
-import torch
-from model import CI_v2_boundary_v2_rb2_gb0_FiLM_ch_nominus_ncdee_bdscm_r32 as Model
+## Usage
 
-model = Model().eval()  # Random weights unless a trained checkpoint is loaded.
-with torch.inference_mode():
-    logits = model(torch.zeros(1, 3, 128, 128))
-print(logits.shape)  # torch.Size([1, 1, 128, 128])
+Use Python 3.10 and install the dependencies in `requirements.txt`, selecting the appropriate PyTorch build for your device. The code expects paired image and mask files with matching stems:
+
+```text
+DATA_ROOT/
+  TrainDataset/images/    TrainDataset/masks/
+  ValidDataset/images/    ValidDataset/masks/
+  TestDataset/DATASET/images/    TestDataset/DATASET/masks/
+```
+
+For training, supply a **new** output directory and paths to the PVTv2-B2 and PVTv2-B0 pretrained encoder weights:
+
+```bash
+python train.py --data-root DATA_ROOT --output-dir RUN_DIR --rgb-weights PVT_B2.pth --gray-weights PVT_B0.pth
+```
+
+If encoder weights are omitted, the corresponding encoder is randomly initialized. Training writes the best validation-Dice checkpoint to `RUN_DIR/best_val.pth`; the test dataset is not read by the training script. To evaluate a selected checkpoint:
+
+```bash
+python test.py --images DATA_ROOT/TestDataset/DATASET/images --masks DATA_ROOT/TestDataset/DATASET/masks --checkpoint RUN_DIR/best_val.pth
 ```
 
 ## Results

@@ -709,7 +709,7 @@ class SimpleDecoder(nn.Module):
 # 🎯 Complete Model with BDSCM + Non-local Directional Edge Enhancement
 # =============================================================================
 
-class CI_v2_boundary_v2_rb2_gb0_FiLM_ch_nominus_ncdee_bdscm_r32(nn.Module):
+class Model(nn.Module):
     """
     BDSCM + Non-local directional edge enhancement:
     - Dual Encoder (RGB + Grayscale)
